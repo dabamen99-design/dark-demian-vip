@@ -1,0 +1,365 @@
+index.html ```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>DARK & DEMIAN - ULTIMATE V10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;500;800&display=swap');
+        
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #06b6d4;
+            --accent: #f43f5e;
+            --bg: #000000;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'JetBrains+Mono', monospace;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* Estilo Matrix/Hacker para el fondo */
+        .hacker-bg {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.95)), url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            z-index: -1;
+        }
+
+        /* Burbuja VIP mejorada */
+        #bubble {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #1a1a1a, #000);
+            border: 2px solid var(--primary);
+            border-radius: 18px; /* Forma más moderna */
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        #bubble::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(6, 182, 212, 0.3), transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* Panel Desplegable Lateral */
+        #side-panel {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 300px;
+            height: 100vh;
+            background: rgba(5, 5, 5, 0.95);
+            border-left: 1px solid var(--primary);
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10000;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+        }
+
+        #side-panel.open { right: 0; }
+
+        .mod-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .mod-item.active {
+            border-color: var(--secondary);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        /* Toggle Pro */
+        .toggle {
+            width: 36px;
+            height: 18px;
+            background: #222;
+            border-radius: 10px;
+            position: relative;
+        }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #444;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+        .active .toggle { background: var(--primary); }
+        .active .toggle::after { left: 20px; background: var(--secondary); box-shadow: 0 0 8px var(--secondary); }
+
+        .hidden { display: none !important; }
+        
+        /* Progress Bar */
+        .bar-container { height: 4px; background: #111; border-radius: 2px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--secondary); width: 0%; transition: 0.1s; }
+    </style>
+</head>
+<body>
+    <div class="hacker-bg"></div>
+
+    <!-- PANTALLA DE ACCESO PROFESIONAL -->
+    <div id="login-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 bg-black">
+        <div class="w-full max-w-sm text-center">
+            <div class="mb-8">
+                <h1 class="orbitron text-4xl font-black text-white italic tracking-tighter">D&D <span class="text-purple-600">XIT</span></h1>
+                <p class="text-[8px] tracking-[0.6em] text-zinc-500 uppercase mt-2">V10 Ultimate Bypass Edition</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="text" id="user" placeholder="USER ID" class="w-full bg-zinc-900/50 border border-zinc-800 p-4 rounded-xl outline-none focus:border-primary text-center text-xs orbitron">
+                </div>
+                <div class="relative">
+                    <input type="password" id="pass" placeholder="SECRET KEY" class="w-full bg-zinc-900/50 border border-zinc-800 p-4 rounded-xl outline-none focus:border-primary text-center text-xs orbitron">
+                </div>
+                <button onclick="login()" class="w-full py-4 bg-gradient-to-r from-purple-800 to-indigo-900 rounded-xl orbitron font-bold text-xs tracking-widest active:scale-95 transition-all">
+                    INICIALIZAR NÚCLEO
+                </button>
+            </div>
+            
+            <div id="status-log" class="mt-8 text-[9px] text-zinc-600 font-mono text-left h-20 overflow-hidden"></div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE CARGA / INYECCIÓN -->
+    <div id="loading-screen" class="hidden fixed inset-0 z-[95] flex flex-col items-center justify-center p-8 bg-zinc-950">
+        <div class="w-full max-w-xs">
+            <h2 class="orbitron text-xs font-bold mb-4 text-secondary">VINCULANDO ARCHIVOS...</h2>
+            <div id="file-name" class="text-[8px] text-zinc-500 mb-2 font-mono italic">Buscando: com.dts.freefire/cache/...</div>
+            <div class="bar-container mb-6">
+                <div id="load-progress" class="bar-fill"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="bg-black/40 p-2 rounded border border-zinc-800 text-[8px] text-zinc-400">FPS: <span class="text-green-500">ESTABLE</span></div>
+                <div class="bg-black/40 p-2 rounded border border-zinc-800 text-[8px] text-zinc-400">PING: <span class="text-cyan-500">12ms</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BURBUJA FLOTANTE -->
+    <div id="bubble" onclick="togglePanel()">
+        <span class="orbitron text-white text-[14px] font-black italic">D&D</span>
+    </div>
+
+    <!-- PANEL DE CONTROL VIP -->
+    <div id="side-panel">
+        <div class="flex justify-between items-center mb-6">
+            <span class="orbitron text-xs font-black text-secondary tracking-widest">MOD MENU V10</span>
+            <button onclick="togglePanel()" class="text-zinc-500"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+
+        <div class="overflow-y-auto h-[calc(100vh-100px)] pr-2 space-y-4">
+            <!-- Combat Section -->
+            <div class="space-y-2">
+                <p class="text-[9px] text-purple-500 font-bold ml-1 uppercase">Combat & Aim Lock</p>
+                
+                <div onclick="toggleMod(this, 'AIM_HEAD')" class="mod-item">
+                    <span class="text-[10px] font-bold">AIMBOT HEADSHOT 97%</span>
+                    <div class="toggle"></div>
+                </div>
+
+                <div onclick="toggleMod(this, 'AIM_LOCK')" class="mod-item">
+                    <span class="text-[10px] font-bold">AIMLOCK PROXY (FILE)</span>
+                    <div class="toggle"></div>
+                </div>
+
+                <div onclick="toggleMod(this, 'AIM_DISIMULADO')" class="mod-item">
+                    <span class="text-[10px] font-bold">AIM CUELLO DISIMULADO</span>
+                    <div class="toggle"></div>
+                </div>
+            </div>
+
+            <!-- XIT Section -->
+            <div class="space-y-2">
+                <p class="text-[9px] text-cyan-500 font-bold ml-1 uppercase">Xit & Performance</p>
+                
+                <div class="bg-zinc-900/50 p-3 rounded-xl border border-zinc-800">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-[9px] text-zinc-400">SENSI XIT VIP</span>
+                        <span id="sensi-val" class="text-[9px] text-secondary">x1.0</span>
+                    </div>
+                    <input type="range" min="10" max="100" value="10" class="w-full accent-cyan-500" oninput="updateVal('sensi-val', (this.value/10).toFixed(1)+'x')">
+                </div>
+
+                <div class="bg-zinc-900/50 p-3 rounded-xl border border-zinc-800">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-[9px] text-zinc-400">DPI VIRTUAL MOD</span>
+                        <span id="dpi-val" class="text-[9px] text-secondary">440</span>
+                    </div>
+                    <input type="range" min="100" max="1200" value="440" class="w-full accent-cyan-500" oninput="updateVal('dpi-val', this.value)">
+                </div>
+            </div>
+
+            <!-- Visual Section -->
+            <div class="space-y-2">
+                <p class="text-[9px] text-zinc-500 font-bold ml-1 uppercase">Otros Módulos</p>
+                <div onclick="toggleMod(this, 'ANTENA')" class="mod-item">
+                    <span class="text-[10px] font-bold">ANTENA LUMINOSA</span>
+                    <div class="toggle"></div>
+                </div>
+                <div onclick="toggleMod(this, 'WALL')" class="mod-item">
+                    <span class="text-[10px] font-bold">PARED INVERTIDA 360</span>
+                    <div class="toggle"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-4 left-6 right-6">
+            <p class="text-[7px] text-zinc-700 text-center uppercase tracking-tighter">Linked to: com.dts.freefire | Bypass: Secure</p>
+        </div>
+    </div>
+
+    <script>
+        const AUTH = { u: "dark & demian", p: "demian xit" };
+        const logEntries = [
+            "> Detectando arquitectura: arm64-v8a",
+            "> Buscando archivos en /Android/data/...",
+            "> Inyectando Bypass Lite...",
+            "> Cargando script: Aimbot 90% N Real.zip",
+            "> Optimizando memoria RAM...",
+            "> Sincronizando Sensi XIT...",
+            "> Servidor seguro: Brasil-ELITE",
+            "> Acceso concedido al Kernel."
+        ];
+
+        function login() {
+            const u = document.getElementById('user').value.toLowerCase();
+            const p = document.getElementById('pass').value;
+            const logBox = document.getElementById('status-log');
+
+            if (u === AUTH.u && p === AUTH.p) {
+                let i = 0;
+                const interval = setInterval(() => {
+                    if (i < logEntries.length) {
+                        const p = document.createElement('p');
+                        p.innerText = logEntries[i];
+                        logBox.appendChild(p);
+                        i++;
+                    } else {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            document.getElementById('login-screen').classList.add('hidden');
+                            startLoading();
+                        }, 500);
+                    }
+                }, 400);
+            } else {
+                alert("❌ ACCESO DENEGADO");
+            }
+        }
+
+        function startLoading() {
+            document.getElementById('loading-screen').classList.remove('hidden');
+            let prog = 0;
+            const bar = document.getElementById('load-progress');
+            const fileLabel = document.getElementById('file-name');
+            const files = ["BYPASS_LITE.html", "AIMBOT_HEAD.7z", "SENSI_XIT_MOBILE.xml", "CONFIG_VIP.zip"];
+
+            const interval = setInterval(() => {
+                prog += 2;
+                bar.style.width = prog + "%";
+                if (prog % 25 === 0) {
+                    fileLabel.innerText = "Inyectando: " + files[Math.floor(prog/26)];
+                }
+                if (prog >= 100) {
+                    clearInterval(interval);
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    showBubble();
+                }
+            }, 50);
+        }
+
+        function showBubble() {
+            const b = document.getElementById('bubble');
+            b.style.display = 'flex';
+            b.style.left = '10px';
+            b.style.top = '40%';
+        }
+
+        // Lógica de movimiento de burbuja optimizada
+        const bubble = document.getElementById('bubble');
+        let isDragging = false;
+        let startX, startY, initialX, initialY;
+
+        bubble.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            initialX = bubble.offsetLeft;
+            initialY = bubble.offsetTop;
+            bubble.style.transition = 'none';
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const dx = e.touches[0].clientX - startX;
+            const dy = e.touches[0].clientY - startY;
+            bubble.style.left = (initialX + dx) + 'px';
+            bubble.style.top = (initialY + dy) + 'px';
+        });
+
+        window.addEventListener('touchend', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            bubble.style.transition = '0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
+            const screenWidth = window.innerWidth;
+            if (bubble.offsetLeft + 30 > screenWidth/2) {
+                bubble.style.left = (screenWidth - 70) + 'px';
+            } else {
+                bubble.style.left = '10px';
+            }
+        });
+
+        function togglePanel() {
+            document.getElementById('side-panel').classList.toggle('open');
+        }
+
+        function toggleMod(el, id) {
+            el.classList.toggle('active');
+        }
+
+        function updateVal(id, val) {
+            document.getElementById(id).innerText = val;
+        }
+    </script>
+</body>
+</html>
+
+```
